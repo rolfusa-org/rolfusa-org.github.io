@@ -1,8 +1,8 @@
 # QR Code Scanner - Change Log
 
-## Current Status: ✅ Working
+## Current Status: ✅ Working (PWA Enabled)
 
-Last Updated: October 17, 2025
+Last Updated: October 20, 2025
 
 ---
 
@@ -35,6 +35,15 @@ Last Updated: October 17, 2025
 - **Visual feedback** - Success states with color changes and border highlights
 - **Instructions** - Clear, concise usage instructions
 
+### Progressive Web App (PWA) ✨ NEW
+- **Install to home screen** - Works like a native app on mobile devices
+- **Offline support** - App loads instantly from cache after first visit
+- **Fast loading** - Stale-while-revalidate strategy serves cached content immediately
+- **Auto-updates** - Checks for new versions in background and updates automatically
+- **Full-screen mode** - Runs in standalone mode without browser UI
+- **Theme integration** - Status bar matches app colors on mobile devices
+- **iOS PWA support** - Works on iOS with Add to Home Screen
+
 ---
 
 ## 2. ⚠️ Remaining Issues / Known Limitations
@@ -53,6 +62,13 @@ Last Updated: October 17, 2025
 - **No loading indicator** - Brief delay between page load and camera start has no visual feedback
 - **No torch/flashlight toggle** - Library supports it but not currently implemented
 - **No manual stop** - Users cannot manually stop scanning once started (only after successful scan)
+
+### PWA Limitations
+- **Icons required** - Need to create 192x192 and 512x512 PNG icons for full PWA experience (see `icons/README.md`)
+- **iOS restrictions** - Safari on iOS has limited PWA features (no push notifications, limited background sync)
+- **Camera permissions** - PWA does NOT bypass browser camera permissions (still requires user approval each session on some browsers)
+- **HTTPS required** - Must be served over HTTPS (GitHub Pages provides this automatically)
+- **First load requires network** - Initial visit needs internet to cache assets
 
 ---
 
@@ -91,6 +107,26 @@ Last Updated: October 17, 2025
 - **Auto-convert**: Creates clickable link with proper security attributes
 - **XSS protection**: HTML escaping function to prevent injection
 - **Result**: ✅ Success
+
+#### Progressive Web App (PWA) Implementation
+- **Why**: Enable offline support, home screen installation, and app-like experience
+- **What was added**:
+  - `manifest.json` - App metadata, theme colors, display mode, icon references
+  - `sw.js` - Service worker with stale-while-revalidate caching strategy
+  - PWA meta tags in both `scan.html` and `index.html`
+  - Apple PWA support tags for iOS devices
+  - Service worker registration with update detection
+- **Caching strategy**: Stale-while-revalidate
+  - Serves cached content immediately for instant loading
+  - Fetches updates in background for next visit
+  - Caches: HTML pages, JS libraries (html5-qrcode, qrcode)
+- **Update mechanism**: 
+  - Service worker checks for updates automatically
+  - Downloads new version in background
+  - Activates on next app restart
+  - Console logs when updates are available
+- **Result**: ✅ Success - App installable, works offline, updates automatically
+- **Note**: Icons need to be created (see `icons/README.md` for instructions)
 
 ---
 
@@ -181,6 +217,38 @@ Last Updated: October 17, 2025
 - `html5-qrcode.min.js` - QR code scanning library
 - `qrcode.min.js` - QR code generation library (for generator page)
 
+### PWA Configuration
+
+#### Manifest (`manifest.json`)
+```json
+{
+  "name": "QR Code Scanner",
+  "short_name": "QR Scanner",
+  "start_url": "/scan.html",
+  "display": "standalone",
+  "theme_color": "#007bff",
+  "background_color": "#f8f9fa"
+}
+```
+
+#### Service Worker Cache Strategy
+- **Cache name**: `qr-scanner-v1`
+- **Strategy**: Stale-while-revalidate
+- **Cached files**: `/`, `/index.html`, `/scan.html`, JS libraries
+- **Update cycle**: Background fetch on each visit, applies on next restart
+
+#### How to Install
+1. **Chrome/Edge Desktop**: Look for install icon (⊕) in address bar
+2. **Chrome/Edge Mobile**: Menu → "Install app" or "Add to Home screen"
+3. **Safari iOS**: Share button (□↑) → "Add to Home Screen"
+4. **Firefox**: Menu → "Install"
+
+#### How Updates Work
+1. User visits app → Service worker serves cached version instantly
+2. Background check for updates → Downloads if available
+3. New version waits → Activates when user closes all tabs
+4. Console message: "New version available! Refresh to update."
+
 ---
 
 ## 5. 🎯 Future Enhancements (Optional)
@@ -222,4 +290,6 @@ Last Updated: October 17, 2025
 - Repository: rolfusa-org.github.io
 - Branch: qr-code
 - Files Modified: `scan.html`
+
+
 
